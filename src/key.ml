@@ -262,8 +262,11 @@ let list_of_key_resources : key -> bool -> string list =
           Printf.sprintf "%s.%s" r.res_name
             (ext_of_key r.res_type)) key.resource)) in
     if use_override then begin
+      (* Case-fold the directory name: a game installed on Windows -- which is
+         to say every GOG/Steam tree copied to Linux -- spells it "Override",
+         and a raw Sys.readdir of the lowercase name raises Sys_error there. *)
       let from_override = List.map String.uppercase
-          (Array.to_list (Sys.readdir "override")) in
+          (Array.to_list (Case_ins.sys_readdir "override")) in
       List.sort_unique compare (from_key @ from_override)
     end else from_key)
 
